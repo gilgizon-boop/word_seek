@@ -531,3 +531,141 @@ body {
   background: #4caf50;
   cursor: default;
 }
+
+/* ===== РЕДАКТОР КОМНАТЫ ===== */
+.room-card.clickable {
+  cursor: pointer;
+}
+
+.room-card.clickable:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+.editor-container {
+  padding: 10px 0;
+}
+
+.editor-hint {
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+  border-radius: 8px;
+  padding: 10px 15px;
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+.editor-main {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.editor-palette-wrap {
+  min-width: 140px;
+}
+
+.editor-palette-wrap h3 {
+  color: #4a3669;
+  margin-bottom: 10px;
+  font-size: 16px;
+  text-align: center;
+}
+
+.editor-palette {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.palette-empty {
+  color: #4caf50;
+  font-size: 13px;
+  text-align: center;
+  padding: 10px;
+}
+
+.palette-item {
+  background: white;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  padding: 8px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.palette-item:hover {
+  border-color: #4a90d9;
+}
+
+.palette-item.selected {
+  border-color: #4a90d9;
+  background: #e3f2fd;
+  box-shadow: 0 0 0 2px #4a90d9;
+}
+
+.palette-swatch {
+  margin: 0 auto 5px;
+  border-radius: 3px;
+  border: 1px solid rgba(0,0,0,0.2);
+}
+
+.palette-name {
+  font-size: 12px;
+  color: #333;
+}
+
+.editor-grid-wrap {
+  overflow: auto;
+}
+
+.room-grid-container {
+  position: relative;
+  border: 3px solid #8d6e63;
+  border-radius: 8px;
+  background: #d7ccc8;
+}
+
+.room-grid {
+  display: grid;
+}
+
+.grid-cell {
+  border: 1px solid rgba(0,0,0,0.08);
+  background: #efebe9;
+  cursor: pointer;
+}
+
+.grid-cell:hover {
+  background: #d7ccc8;
+}
+
+.furniture-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.placed-furniture {
+  position: absolute;
+  border: 2px solid rgba(0,0,0,0.3);
+  border-radius: 4px;
+  pointer-events: auto;
+  cursor: grab;
+  box-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+  transition: box-shadow 0.15s;
+}
+
+.placed-furniture:hover {
+  box-shadow: 0 0 0 2px #4a90d9, 2px 2px 4px rgba(0,0,0,0.2);
+}
+
+.placed-furniture:active {
+  cursor: grabbing;
+}

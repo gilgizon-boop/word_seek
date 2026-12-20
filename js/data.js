@@ -130,17 +130,25 @@ const GameData = {
   ],
 
   // Мебель для комнат
+  // w, h — размер в клетках (вид сверху), color — цвет на схеме
   furniture: [
-    { id: 'desk', name: 'Парта', icon: '🪑', cost: 3, room: 'classroom1' },
-    { id: 'chair', name: 'Стул', icon: '💺', cost: 2, room: 'classroom1' },
-    { id: 'board', name: 'Доска', icon: '📋', cost: 5, room: 'classroom1' },
-    { id: 'teacherDesk', name: 'Стол учителя', icon: '🗄️', cost: 8, room: 'classroom1' },
-    { id: 'bookshelf', name: 'Стеллаж', icon: '📚', cost: 10, room: 'library' },
-    { id: 'table', name: 'Стол', icon: '🍽️', cost: 5, room: 'cafeteria' },
-    { id: 'stage', name: 'Сцена', icon: '🎪', cost: 15, room: 'hall' },
-    { id: 'hoop', name: 'Кольцо', icon: '🏀', cost: 10, room: 'gym' },
-    { id: 'slide', name: 'Горка', icon: '🛝', cost: 20, room: 'pool' }
+    { id: 'desk', name: 'Парта', icon: '🪑', cost: 3, room: 'classroom1', w: 2, h: 1, color: '#a0785a' },
+    { id: 'chair', name: 'Стул', icon: '💺', cost: 2, room: 'classroom1', w: 1, h: 1, color: '#808080' },
+    { id: 'board', name: 'Доска', icon: '📋', cost: 5, room: 'classroom1', w: 4, h: 1, color: '#2d5a3d' },
+    { id: 'teacherDesk', name: 'Стол учителя', icon: '🗄️', cost: 8, room: 'classroom1', w: 2, h: 2, color: '#5d4037' },
+    { id: 'bookshelf', name: 'Стеллаж', icon: '📚', cost: 10, room: 'library', w: 3, h: 1, color: '#6d4c41' },
+    { id: 'table', name: 'Стол', icon: '🍽️', cost: 5, room: 'cafeteria', w: 2, h: 2, color: '#ff8a65' },
+    { id: 'stage', name: 'Сцена', icon: '🎪', cost: 15, room: 'hall', w: 6, h: 3, color: '#7e57c2' },
+    { id: 'hoop', name: 'Кольцо', icon: '🏀', cost: 10, room: 'gym', w: 2, h: 2, color: '#ef5350' },
+    { id: 'slide', name: 'Горка', icon: '🛝', cost: 20, room: 'pool', w: 3, h: 2, color: '#26c6da' }
   ],
+
+  // Настройки сетки комнаты (вид сверху)
+  roomGrid: {
+    cols: 12,
+    rows: 8,
+    cellSize: 44
+  },
 
   // Контент для уроков
   content: {

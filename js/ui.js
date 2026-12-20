@@ -14,6 +14,7 @@ const UI = {
     document.getElementById('lessons-star-count').textContent = count;
     document.getElementById('task-star-count').textContent = count;
     document.getElementById('build-star-count').textContent = count;
+    document.getElementById('editor-star-count').textContent = count;
   },
 
   // ===== ЭКРАН ШКОЛЫ =====
@@ -27,19 +28,22 @@ const UI = {
     map.innerHTML = GameState.builtRooms.map(roomId => {
       const room = GameData.rooms.find(r => r.id === roomId);
       const furniture = GameState.getRoomFurniture(roomId);
-      const furnitureIcons = furniture.map(fid => {
-        const item = GameData.furniture.find(f => f.id === fid);
-        return item ? item.icon : '';
-      }).join(' ');
+      const placedCount = furniture.filter(f => f.x !== -1).length;
 
       return `
-        <div class="room-card" style="border-color: ${room.color}">
+        <div class="room-card clickable" style="border-color: ${room.color}" data-room="${roomId}">
           <div class="room-icon">${room.icon}</div>
           <div class="room-name">${room.name}</div>
-          <div class="room-furniture">${furnitureIcons || 'пусто'}</div>
+          <div class="room-furniture">${placedCount > 0 ? `🪑 ${placedCount} предметов` : 'пусто — кликните, чтобы расставить'}</div>
         </div>
       `;
     }).join('');
+
+    map.querySelectorAll('.room-card.clickable').forEach(card => {
+      card.addEventListener('click', () => {
+        RoomEditor.open(card.dataset.room);
+      });
+    });
   },
 
   // ===== ЭКРАН УРОКОВ =====

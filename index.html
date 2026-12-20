@@ -67,6 +67,34 @@
       </div>
     </div>
 
+    <!-- ЭКРАН РЕДАКТОРА КОМНАТЫ (вид сверху) -->
+    <div id="editor-screen" class="screen">
+      <header class="top-bar">
+        <button class="btn-back" id="editor-back-btn">← К школе</button>
+        <div class="logo" id="editor-title">Редактор комнаты</div>
+        <div class="stars-display">⭐ <span id="editor-star-count">0</span></div>
+      </header>
+
+      <div class="editor-container">
+        <div class="editor-hint">
+          💡 Выберите мебель слева и кликните по сетке, чтобы расставить.<br>
+          Перетаскивайте мебель мышкой. Правый клик — убрать в инвентарь.
+        </div>
+        <div class="editor-main">
+          <div class="editor-palette-wrap">
+            <h3>📦 Инвентарь</h3>
+            <div id="editor-palette" class="editor-palette"></div>
+          </div>
+          <div class="editor-grid-wrap">
+            <div class="room-grid-container">
+              <div id="room-grid" class="room-grid"></div>
+              <div id="furniture-layer" class="furniture-layer"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ЭКРАН СТРОИТЕЛЬСТВА -->
     <div id="build-screen" class="screen">
       <header class="top-bar">
@@ -93,6 +121,7 @@
   <script src="js/state.js"></script>
   <script src="js/lessons.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/room-editor.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>

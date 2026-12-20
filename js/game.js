@@ -38,6 +38,13 @@ document.addEventListener('DOMContentLoaded', () => {
     UI.showScreen('lessons-screen');
   });
 
+  // Назад из редактора комнаты
+  document.getElementById('editor-back-btn').addEventListener('click', () => {
+    UI.renderSchool();
+    UI.updateStars();
+    UI.showScreen('school-screen');
+  });
+
   // Сброс
   document.getElementById('reset-btn').addEventListener('click', () => {
     if (confirm('Начать заново? Весь прогресс будет потерян.')) {

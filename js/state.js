@@ -4,7 +4,7 @@ const GameState = {
   completedLessons: [],
   currentLesson: 1,
   builtRooms: [],
-  furniture: {}, // { roomId: [furnitureId, ...] }
+  roomLayouts: {}, // { roomId: [{ id, x, y }] } — позиция мебели в клетках
   lessonProgress: {}, // { lessonId: currentTaskIndex }
 
   load() {
@@ -15,7 +15,17 @@ const GameState = {
       this.completedLessons = data.completedLessons || [];
       this.currentLesson = data.currentLesson || 1;
       this.builtRooms = data.builtRooms || [];
-      this.furniture = data.furniture || {};
+      // Миграция со старого формата furniture -> roomLayouts
+      this.roomLayouts = data.roomLayouts || {};
+      if (data.furniture) {
+        Object.keys(data.furniture).forEach(roomId => {
+          if (!this.roomLayouts[roomId]) {
+            this.roomLayouts[roomId] = data.furniture[roomId].map((fid, i) => ({
+              id: fid, x: i % 6, y: Math.floor(i / 6)
+            }));
+          }
+        });
+      }
       this.lessonProgress = data.lessonProgress || {};
     }
   },
@@ -26,7 +36,7 @@ const GameState = {
       completedLessons: this.completedLessons,
       currentLesson: this.currentLesson,
       builtRooms: this.builtRooms,
-      furniture: this.furniture,
+      roomLayouts: this.roomLayouts,
       lessonProgress: this.lessonProgress
     }));
   },
@@ -113,8 +123,10 @@ const GameState = {
     if (!item || item.room !== roomId) return false;
     if (!this.builtRooms.includes(roomId)) return false;
     if (this.spendStars(item.cost)) {
-      if (!this.furniture[roomId]) this.furniture[roomId] = [];
-      this.furniture[roomId].push(furnitureId);
+      // Мебель добавляется в инвентарь комнаты (ещё не расставлена)
+      if (!this.roomLayouts[roomId]) this.roomLayouts[roomId] = [];
+      // x=-1 означает "в инвентаре, не расставлена"
+      this.roomLayouts[roomId].push({ id: furnitureId, x: -1, y: -1 });
       this.save();
       return true;
     }
@@ -122,7 +134,27 @@ const GameState = {
   },
 
   getRoomFurniture(roomId) {
-    return this.furniture[roomId] || [];
+    return this.roomLayouts[roomId] || [];
+  },
+
+  // Расставить мебель в комнате (x, y — клетка)
+  placeFurniture(roomId, index, x, y) {
+    const layout = this.roomLayouts[roomId];
+    if (!layout || !layout[index]) return false;
+    layout[index].x = x;
+    layout[index].y = y;
+    this.save();
+    return true;
+  },
+
+  // Убрать мебель из комнаты (вернуть в инвентарь)
+  unplaceFurniture(roomId, index) {
+    const layout = this.roomLayouts[roomId];
+    if (!layout || !layout[index]) return false;
+    layout[index].x = -1;
+    layout[index].y = -1;
+    this.save();
+    return true;
   },
 
   reset() {
@@ -130,7 +162,8 @@ const GameState = {
     this.completedLessons = [];
     this.currentLesson = 1;
     this.builtRooms = [];
-    this.furniture = {};
+    this.roomLayouts = {};
+    this.lessonProgress = {};
     this.save();
   }
 };
