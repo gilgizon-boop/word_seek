@@ -61,6 +61,12 @@ const UI = {
         ? `<div class="lesson-desc" style="color:#f44336;">Требуется: ${GameData.rooms.find(r => r.id === lesson.requiredRoom)?.name}</div>`
         : '';
 
+      // Прогресс незавершённого урока
+      const progress = GameState.getLessonProgress(lesson.id);
+      const progressInfo = !completed && progress > 0
+        ? `<div class="lesson-desc" style="color:#4a90d9;">Прогресс: ${progress}/${lesson.tasks}</div>`
+        : '';
+
       return `
         <div class="${cardClass}" data-lesson="${lesson.id}">
           <div class="lesson-number">${lesson.id}</div>
@@ -68,6 +74,7 @@ const UI = {
             <div class="lesson-title">${lesson.title}</div>
             <div class="lesson-desc">${lesson.description}</div>
             ${roomReq}
+            ${progressInfo}
           </div>
           <div class="lesson-reward">⭐ ${lesson.reward}</div>
           ${lockIcon}
@@ -83,17 +90,37 @@ const UI = {
     });
   },
 
-  // ===== ЭКРАН ЗАДАНИЯ =====
+  // ===== ЭКРАН ЗADАНИЯ =====
   startLesson(lessonId) {
     this.currentLessonId = lessonId;
     const lesson = GameData.lessons.find(l => l.id === lessonId);
     document.getElementById('task-title').textContent = `Урок ${lesson.id}: ${lesson.title}`;
 
-    const task = LessonGenerator.generate(lessonId);
-    this.currentTask = task;
-    this.renderTask(task);
+    // Продолжаем с сохранённого прогресса или с начала
+    const savedProgress = GameState.getLessonProgress(lessonId);
+    this.currentTaskIndex = savedProgress;
+    this.totalTasks = lesson.tasks;
+
+    this.loadNextTask();
     this.showScreen('task-screen');
     this.updateStars();
+  },
+
+  loadNextTask() {
+    const task = LessonGenerator.generate(this.currentLessonId);
+    this.currentTask = task;
+    this.renderTask(task);
+    this.updateProgress();
+  },
+
+  updateProgress() {
+    const progressBar = document.getElementById('task-progress');
+    const progressText = document.getElementById('task-progress-text');
+    if (progressBar && progressText) {
+      const percent = (this.currentTaskIndex / this.totalTasks) * 100;
+      progressBar.style.width = percent + '%';
+      progressText.textContent = `Задание ${this.currentTaskIndex + 1} из ${this.totalTasks}`;
+    }
   },
 
   renderTask(task) {
@@ -134,22 +161,27 @@ const UI = {
       feedback.textContent = '✅ Правильно!';
       feedback.className = 'task-feedback success';
 
-      // Завершаем урок
       setTimeout(() => {
-        const reward = GameState.completeLesson(this.currentLessonId);
-        this.updateStars();
+        // Следующее задание или завершение урока
+        this.currentTaskIndex++;
+        GameState.setLessonProgress(this.currentLessonId, this.currentTaskIndex);
 
-        if (reward > 0) {
-          feedback.textContent = `✅ Урок пройден! +${reward} ⭐`;
-        } else {
-          feedback.textContent = '✅ Правильно!';
-        }
-
-        setTimeout(() => {
-          this.showScreen('lessons-screen');
-          this.renderLessons();
+        if (this.currentTaskIndex >= this.totalTasks) {
+          // Урок завершён!
+          const reward = GameState.completeLesson(this.currentLessonId);
           this.updateStars();
-        }, 1500);
+          feedback.textContent = `🎉 Урок пройден! +${reward} ⭐`;
+          feedback.className = 'task-feedback success';
+
+          setTimeout(() => {
+            this.showScreen('lessons-screen');
+            this.renderLessons();
+            this.updateStars();
+          }, 2000);
+        } else {
+          // Загружаем следующее задание
+          this.loadNextTask();
+        }
       }, 800);
     } else {
       btn.classList.add('wrong');

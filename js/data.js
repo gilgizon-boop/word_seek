@@ -1,6 +1,7 @@
 // Данные игры: уроки, комнаты, мебель
 const GameData = {
   // Уроки в порядке возрастания сложности
+  // tasks: количество заданий в уроке
   lessons: [
     {
       id: 1,
@@ -8,6 +9,7 @@ const GameData = {
       description: 'Научись узнавать буквы',
       type: 'letters',
       reward: 5,
+      tasks: 5,
       requiredRoom: null
     },
     {
@@ -16,6 +18,7 @@ const GameData = {
       description: 'Читаем слоги',
       type: 'syllables',
       reward: 8,
+      tasks: 5,
       requiredRoom: null
     },
     {
@@ -24,6 +27,7 @@ const GameData = {
       description: 'Складываем слоги в слова',
       type: 'syllableWords',
       reward: 12,
+      tasks: 5,
       requiredRoom: 'classroom1'
     },
     {
@@ -32,6 +36,7 @@ const GameData = {
       description: 'Назови предмет по картинке',
       type: 'wordPicture',
       reward: 15,
+      tasks: 5,
       requiredRoom: 'classroom1'
     },
     {
@@ -40,6 +45,7 @@ const GameData = {
       description: 'Читаем слова без подсказок',
       type: 'words',
       reward: 20,
+      tasks: 5,
       requiredRoom: 'classroom1'
     },
     {
@@ -48,6 +54,7 @@ const GameData = {
       description: 'Читаем простые предложения',
       type: 'sentences',
       reward: 30,
+      tasks: 5,
       requiredRoom: 'hall'
     },
     {
@@ -56,6 +63,7 @@ const GameData = {
       description: 'Читаем текст из 2–3 предложений',
       type: 'shortText',
       reward: 50,
+      tasks: 3,
       requiredRoom: 'hall'
     },
     {
@@ -64,6 +72,7 @@ const GameData = {
       description: 'Текст и вопросы к нему',
       type: 'comprehension',
       reward: 80,
+      tasks: 3,
       requiredRoom: 'hall'
     }
   ],

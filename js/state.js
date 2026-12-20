@@ -5,6 +5,7 @@ const GameState = {
   currentLesson: 1,
   builtRooms: [],
   furniture: {}, // { roomId: [furnitureId, ...] }
+  lessonProgress: {}, // { lessonId: currentTaskIndex }
 
   load() {
     const saved = localStorage.getItem('wordSeekState_v2');
@@ -15,6 +16,7 @@ const GameState = {
       this.currentLesson = data.currentLesson || 1;
       this.builtRooms = data.builtRooms || [];
       this.furniture = data.furniture || {};
+      this.lessonProgress = data.lessonProgress || {};
     }
   },
 
@@ -24,8 +26,18 @@ const GameState = {
       completedLessons: this.completedLessons,
       currentLesson: this.currentLesson,
       builtRooms: this.builtRooms,
-      furniture: this.furniture
+      furniture: this.furniture,
+      lessonProgress: this.lessonProgress
     }));
+  },
+
+  getLessonProgress(lessonId) {
+    return this.lessonProgress[lessonId] || 0;
+  },
+
+  setLessonProgress(lessonId, progress) {
+    this.lessonProgress[lessonId] = progress;
+    this.save();
   },
 
   addStars(n) {
@@ -61,6 +73,8 @@ const GameState = {
       if (lessonId === this.currentLesson) {
         this.currentLesson = Math.min(lessonId + 1, GameData.lessons.length);
       }
+      // Сбрасываем прогресс урока
+      delete this.lessonProgress[lessonId];
       this.save();
       return lesson ? lesson.reward : 0;
     }
