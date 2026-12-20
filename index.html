@@ -8,46 +8,84 @@
 </head>
 <body>
   <div id="app">
-    <!-- Экран выбора возраста -->
-    <div id="age-select" class="screen active">
-      <h1>📚 Школа чтецов</h1>
-      <p>Сколько тебе лет?</p>
-      <div class="age-buttons">
-        <button class="age-btn" data-age="5">5 лет<br><small>Буквы и слоги</small></button>
-        <button class="age-btn" data-age="6">6 лет<br><small>Простые слова</small></button>
-        <button class="age-btn" data-age="7">7 лет<br><small>Предложения</small></button>
+    <!-- ЭКРАН ШКОЛЫ (главный) -->
+    <div id="school-screen" class="screen active">
+      <header class="top-bar">
+        <div class="logo">📚 Школа чтецов</div>
+        <div class="stars-display">⭐ <span id="star-count">0</span></div>
+      </header>
+
+      <div class="school-container">
+        <h2>🏫 Твоя школа</h2>
+        <div id="school-map" class="school-map">
+          <!-- Комнаты отрисовываются здесь -->
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button id="lessons-btn" class="btn btn-primary">📖 Уроки</button>
+        <button id="build-btn" class="btn btn-secondary">🔨 Строить</button>
+        <button id="reset-btn" class="btn btn-small">↻</button>
       </div>
     </div>
 
-    <!-- Игровой экран -->
-    <div id="game-screen" class="screen">
-      <header>
-        <div class="stars">⭐ <span id="star-count">0</span></div>
-        <div class="age-display">Возраст: <span id="age-display">—</span></div>
+    <!-- ЭКРАН УРОКОВ -->
+    <div id="lessons-screen" class="screen">
+      <header class="top-bar">
+        <button class="btn-back" data-back="school-screen">← Назад</button>
+        <div class="logo">📖 Уроки</div>
+        <div class="stars-display">⭐ <span id="lessons-star-count">0</span></div>
       </header>
 
-      <main id="task-area">
-        <div id="task-content"></div>
-        <div id="task-feedback"></div>
-      </main>
-
-      <footer>
-        <button id="shop-btn">🏪 Магазин</button>
-        <button id="reset-btn">🔄 Начать заново</button>
-      </footer>
+      <div class="lessons-container">
+        <h2>Выбери урок</h2>
+        <div id="lessons-list" class="lessons-list">
+          <!-- Уроки отрисовываются здесь -->
+        </div>
+      </div>
     </div>
 
-    <!-- Магазин -->
-    <div id="shop-screen" class="screen">
-      <h2>🏪 Магазин школы</h2>
-      <div class="stars">⭐ <span id="shop-star-count">0</span></div>
-      <div id="shop-items"></div>
-      <button id="back-to-game">← Назад к заданиям</button>
+    <!-- ЭКРАН ЗАДАНИЯ -->
+    <div id="task-screen" class="screen">
+      <header class="top-bar">
+        <button class="btn-back" id="exit-task-btn">← Выйти</button>
+        <div class="logo" id="task-title">Задание</div>
+        <div class="stars-display">⭐ <span id="task-star-count">0</span></div>
+      </header>
+
+      <div class="task-container">
+        <div id="task-content" class="task-content">
+          <!-- Содержимое задания -->
+        </div>
+        <div id="task-feedback" class="task-feedback"></div>
+      </div>
+    </div>
+
+    <!-- ЭКРАН СТРОИТЕЛЬСТВА -->
+    <div id="build-screen" class="screen">
+      <header class="top-bar">
+        <button class="btn-back" data-back="school-screen">← Назад</button>
+        <div class="logo">🔨 Строительство</div>
+        <div class="stars-display">⭐ <span id="build-star-count">0</span></div>
+      </header>
+
+      <div class="build-container">
+        <h2>Построй новую комнату</h2>
+        <div id="rooms-list" class="rooms-grid">
+          <!-- Комнаты для строительства -->
+        </div>
+
+        <h2>Мебель</h2>
+        <div id="furniture-list" class="furniture-grid">
+          <!-- Мебель -->
+        </div>
+      </div>
     </div>
   </div>
 
+  <script src="js/data.js"></script>
   <script src="js/state.js"></script>
-  <script src="js/tasks.js"></script>
+  <script src="js/lessons.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/game.js"></script>
 </body>

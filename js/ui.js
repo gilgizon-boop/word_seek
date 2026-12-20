@@ -1,6 +1,7 @@
 // Отрисовка интерфейса
 const UI = {
   currentTask: null,
+  currentLessonId: null,
 
   showScreen(screenId) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -8,32 +9,107 @@ const UI = {
   },
 
   updateStars() {
-    document.getElementById('star-count').textContent = GameState.stars;
-    document.getElementById('shop-star-count').textContent = GameState.stars;
+    const count = GameState.stars;
+    document.getElementById('star-count').textContent = count;
+    document.getElementById('lessons-star-count').textContent = count;
+    document.getElementById('task-star-count').textContent = count;
+    document.getElementById('build-star-count').textContent = count;
   },
 
-  updateAge() {
-    document.getElementById('age-display').textContent = GameState.age ? GameState.age + ' лет' : '—';
+  // ===== ЭКРАН ШКОЛЫ =====
+  renderSchool() {
+    const map = document.getElementById('school-map');
+    if (GameState.builtRooms.length === 0) {
+      map.innerHTML = '<div class="empty-school">🏗️ Твоя школа пока пуста.<br>Построй первую комнату!</div>';
+      return;
+    }
+
+    map.innerHTML = GameState.builtRooms.map(roomId => {
+      const room = GameData.rooms.find(r => r.id === roomId);
+      const furniture = GameState.getRoomFurniture(roomId);
+      const furnitureIcons = furniture.map(fid => {
+        const item = GameData.furniture.find(f => f.id === fid);
+        return item ? item.icon : '';
+      }).join(' ');
+
+      return `
+        <div class="room-card" style="border-color: ${room.color}">
+          <div class="room-icon">${room.icon}</div>
+          <div class="room-name">${room.name}</div>
+          <div class="room-furniture">${furnitureIcons || 'пусто'}</div>
+        </div>
+      `;
+    }).join('');
+  },
+
+  // ===== ЭКРАН УРОКОВ =====
+  renderLessons() {
+    const list = document.getElementById('lessons-list');
+    list.innerHTML = GameData.lessons.map(lesson => {
+      const unlocked = GameState.isLessonUnlocked(lesson.id);
+      const completed = GameState.completedLessons.includes(lesson.id);
+      const isCurrent = lesson.id === GameState.currentLesson;
+
+      let cardClass = 'lesson-card';
+      if (completed) cardClass += ' completed';
+      if (!unlocked) cardClass += ' locked';
+
+      const lockIcon = !unlocked ? '<span class="lesson-lock">🔒</span>' :
+        completed ? '<span>✅</span>' : '';
+
+      const roomReq = lesson.requiredRoom && !GameState.builtRooms.includes(lesson.requiredRoom)
+        ? `<div class="lesson-desc" style="color:#f44336;">Требуется: ${GameData.rooms.find(r => r.id === lesson.requiredRoom)?.name}</div>`
+        : '';
+
+      return `
+        <div class="${cardClass}" data-lesson="${lesson.id}">
+          <div class="lesson-number">${lesson.id}</div>
+          <div class="lesson-info">
+            <div class="lesson-title">${lesson.title}</div>
+            <div class="lesson-desc">${lesson.description}</div>
+            ${roomReq}
+          </div>
+          <div class="lesson-reward">⭐ ${lesson.reward}</div>
+          ${lockIcon}
+        </div>
+      `;
+    }).join('');
+
+    list.querySelectorAll('.lesson-card:not(.locked)').forEach(card => {
+      card.addEventListener('click', () => {
+        const lessonId = parseInt(card.dataset.lesson);
+        this.startLesson(lessonId);
+      });
+    });
+  },
+
+  // ===== ЭКРАН ЗАДАНИЯ =====
+  startLesson(lessonId) {
+    this.currentLessonId = lessonId;
+    const lesson = GameData.lessons.find(l => l.id === lessonId);
+    document.getElementById('task-title').textContent = `Урок ${lesson.id}: ${lesson.title}`;
+
+    const task = LessonGenerator.generate(lessonId);
+    this.currentTask = task;
+    this.renderTask(task);
+    this.showScreen('task-screen');
+    this.updateStars();
   },
 
   renderTask(task) {
-    this.currentTask = task;
     const content = document.getElementById('task-content');
     const feedback = document.getElementById('task-feedback');
     feedback.textContent = '';
-    feedback.className = '';
+    feedback.className = 'task-feedback';
 
     let html = `<div class="task-question">${task.question}</div>`;
+    html += '<div class="task-display ' + task.displayType + '">' + task.display + '</div>';
 
-    if (task.type === 'letter' || task.type === 'syllable') {
-      html += `<div class="task-word">${task.display}</div>`;
-    } else if (task.type === 'word') {
-      html += `<div class="task-image">${task.emoji}</div>`;
-    } else if (task.type === 'sentence') {
-      html += `<div class="task-word" style="font-size:28px;letter-spacing:1px;">${task.sentence}</div>`;
-      if (task.question.includes('ответь')) {
-        html += `<div class="task-question" style="font-size:20px;">${task.answers ? '' : ''}</div>`;
-      }
+    if (task.hint) {
+      html += `<div class="task-hint">${task.hint}</div>`;
+    }
+    if (task.subQuestion) {
+      html += `<div class="task-subquestion">${task.subQuestion}</div>`;
     }
 
     html += '<div class="answers">';
@@ -44,7 +120,6 @@ const UI = {
 
     content.innerHTML = html;
 
-    // Добавляем обработчики
     content.querySelectorAll('.answer-btn').forEach(btn => {
       btn.addEventListener('click', () => this.checkAnswer(btn));
     });
@@ -56,54 +131,109 @@ const UI = {
 
     if (answer === this.currentTask.correct) {
       btn.classList.add('correct');
-      feedback.textContent = '✅ Правильно! +1 звезда';
-      feedback.className = 'success';
-      GameState.addStars(1);
-      this.updateStars();
+      feedback.textContent = '✅ Правильно!';
+      feedback.className = 'task-feedback success';
 
-      // Следующее задание через 1.5 секунды
+      // Завершаем урок
       setTimeout(() => {
-        const newTask = TaskGenerator.generate(GameState.age);
-        this.renderTask(newTask);
-      }, 1500);
+        const reward = GameState.completeLesson(this.currentLessonId);
+        this.updateStars();
+
+        if (reward > 0) {
+          feedback.textContent = `✅ Урок пройден! +${reward} ⭐`;
+        } else {
+          feedback.textContent = '✅ Правильно!';
+        }
+
+        setTimeout(() => {
+          this.showScreen('lessons-screen');
+          this.renderLessons();
+          this.updateStars();
+        }, 1500);
+      }, 800);
     } else {
       btn.classList.add('wrong');
-      feedback.textContent = '❌ Попробуй ещё раз!';
-      feedback.className = 'error';
+      feedback.textContent = '❌ Попробуй ещё!';
+      feedback.className = 'task-feedback error';
       setTimeout(() => {
         btn.classList.remove('wrong');
         feedback.textContent = '';
-        feedback.className = '';
+        feedback.className = 'task-feedback';
       }, 1000);
     }
   },
 
-  renderShop() {
-    const items = [
-      { id: 'desk', icon: '🪑', name: 'Парта', price: 5, desc: 'Новая парта для класса' },
-      { id: 'chair', icon: '💺', name: 'Стул', price: 3, desc: 'Удобный стул' },
-      { id: 'board', icon: '📋', name: 'Доска', price: 10, desc: 'Большая доска для классов' }
-    ];
+  // ===== ЭКРАН СТРОИТЕЛЬСТВА =====
+  renderBuild() {
+    // Комнаты
+    const roomsList = document.getElementById('rooms-list');
+    roomsList.innerHTML = GameData.rooms.map(room => {
+      const built = GameState.builtRooms.includes(room.id);
+      const canAfford = GameState.stars >= room.cost;
 
-    const container = document.getElementById('shop-items');
-    container.innerHTML = items.map(item => `
-      <div class="shop-item">
-        <div class="icon">${item.icon}</div>
-        <div class="name">${item.name}</div>
-        <div class="price">⭐ ${item.price}</div>
-        <div style="font-size:12px;color:#666;margin-bottom:10px;">${item.desc}</div>
-        <button data-item="${item.id}" ${GameState.stars < item.price ? 'disabled' : ''}>
-          купить
-        </button>
-      </div>
-    `).join('');
+      let cardClass = 'build-card';
+      if (built) cardClass += ' built';
+      if (!built && !canAfford) cardClass += ' cant-afford';
 
-    container.querySelectorAll('button').forEach(btn => {
+      return `
+        <div class="${cardClass}">
+          <div class="build-icon">${room.icon}</div>
+          <div class="build-name">${room.name}</div>
+          <div class="build-desc">${room.description}</div>
+          <div class="build-price">⭐ ${room.cost}</div>
+          ${built
+            ? '<button class="build-btn built-label" disabled>✓ Построено</button>'
+            : `<button class="build-btn" data-room="${room.id}" ${!canAfford ? 'disabled' : ''}>Построить</button>`
+          }
+        </div>
+      `;
+    }).join('');
+
+    roomsList.querySelectorAll('.build-btn[data-room]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const item = btn.dataset.item;
-        if (GameState.buyUpgrade(item)) {
+        const roomId = btn.dataset.room;
+        if (GameState.buildRoom(roomId)) {
           this.updateStars();
-          this.renderShop();
+          this.renderBuild();
+          this.renderSchool();
+          alert('🏗️ Комната построена!');
+        }
+      });
+    });
+
+    // Мебель
+    const furnitureList = document.getElementById('furniture-list');
+    furnitureList.innerHTML = GameData.furniture.map(item => {
+      const roomBuilt = GameState.builtRooms.includes(item.room);
+      const canAfford = GameState.stars >= item.cost;
+      const room = GameData.rooms.find(r => r.id === item.room);
+
+      let cardClass = 'build-card';
+      if (!roomBuilt) cardClass += ' cant-afford';
+      if (roomBuilt && !canAfford) cardClass += ' cant-afford';
+
+      return `
+        <div class="${cardClass}">
+          <div class="build-icon">${item.icon}</div>
+          <div class="build-name">${item.name}</div>
+          <div class="build-desc">${room ? room.name : ''}</div>
+          <div class="build-price">⭐ ${item.cost}</div>
+          <button class="build-btn" data-furniture="${item.id}" data-room-id="${item.room}"
+            ${!roomBuilt || !canAfford ? 'disabled' : ''}>
+            ${!roomBuilt ? 'Нужна комната' : 'Купить'}
+          </button>
+        </div>
+      `;
+    }).join('');
+
+    furnitureList.querySelectorAll('.build-btn[data-furniture]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const furnitureId = btn.dataset.furniture;
+        const roomId = btn.dataset.roomId;
+        if (GameState.buyFurniture(roomId, furnitureId)) {
+          this.updateStars();
+          this.renderBuild();
+          this.renderSchool();
           alert('✅ Куплено!');
         }
       });

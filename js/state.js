@@ -1,32 +1,42 @@
-// Состояние игры и сохранение
+// Состояние игры
 const GameState = {
   stars: 0,
-  age: null,
-  upgrades: {
-    desk: 0,
-    chair: 0,
-    board: 0
-  },
+  completedLessons: [],
+  currentLesson: 1,
+  builtRooms: [],
+  furniture: {}, // { roomId: [furnitureId, ...] }
 
   load() {
-    const saved = localStorage.getItem('wordSeekState');
+    const saved = localStorage.getItem('wordSeekState_v2');
     if (saved) {
       const data = JSON.parse(saved);
       this.stars = data.stars || 0;
-      this.age = data.age || null;
-      this.upgrades = data.upgrades || { desk: 0, chair: 0, board: 0 };
+      this.completedLessons = data.completedLessons || [];
+      this.currentLesson = data.currentLesson || 1;
+      this.builtRooms = data.builtRooms || [];
+      this.furniture = data.furniture || {};
     }
   },
 
   save() {
-    localStorage.setItem('wordSeekState', JSON.stringify({
+    localStorage.setItem('wordSeekState_v2', JSON.stringify({
       stars: this.stars,
-      age: this.age,
-      upgrades: this.upgrades
+      completedLessons: this.completedLessons,
+      currentLesson: this.currentLesson,
+      builtRooms: this.builtRooms,
+      furniture: this.furniture
     }));
   },
 
   addStars(n) {
+    // Бонус за столовую
+    if (this.builtRooms.includes('cafeteria')) {
+      n = Math.ceil(n * 1.5);
+    }
+    // Бонус за библиотеку
+    if (this.builtRooms.includes('library')) {
+      n += 1;
+    }
     this.stars += n;
     this.save();
   },
@@ -40,26 +50,73 @@ const GameState = {
     return false;
   },
 
-  setAge(age) {
-    this.age = age;
-    this.save();
+  completeLesson(lessonId) {
+    if (!this.completedLessons.includes(lessonId)) {
+      this.completedLessons.push(lessonId);
+      const lesson = GameData.lessons.find(l => l.id === lessonId);
+      if (lesson) {
+        this.addStars(lesson.reward);
+      }
+      // Открываем следующий урок
+      if (lessonId === this.currentLesson) {
+        this.currentLesson = Math.min(lessonId + 1, GameData.lessons.length);
+      }
+      this.save();
+      return lesson ? lesson.reward : 0;
+    }
+    return 0;
   },
 
-  buyUpgrade(item) {
-    const prices = { desk: 5, chair: 3, board: 10 };
-    const price = prices[item];
-    if (price && this.spendStars(price)) {
-      this.upgrades[item]++;
+  isLessonUnlocked(lessonId) {
+    const lesson = GameData.lessons.find(l => l.id === lessonId);
+    if (!lesson) return false;
+    // Урок доступен если он текущий или уже пройден
+    if (lessonId <= this.currentLesson || this.completedLessons.includes(lessonId)) {
+      // Проверяем наличие комнаты
+      if (lesson.requiredRoom && !this.builtRooms.includes(lesson.requiredRoom)) {
+        return false;
+      }
+      return true;
+    }
+    return false;
+  },
+
+  buildRoom(roomId) {
+    const room = GameData.rooms.find(r => r.id === roomId);
+    if (!room) return false;
+    if (this.builtRooms.includes(roomId)) return false;
+    if (this.spendStars(room.cost)) {
+      this.builtRooms.push(roomId);
+      this.furniture[roomId] = [];
       this.save();
       return true;
     }
     return false;
   },
 
+  buyFurniture(roomId, furnitureId) {
+    const item = GameData.furniture.find(f => f.id === furnitureId);
+    if (!item || item.room !== roomId) return false;
+    if (!this.builtRooms.includes(roomId)) return false;
+    if (this.spendStars(item.cost)) {
+      if (!this.furniture[roomId]) this.furniture[roomId] = [];
+      this.furniture[roomId].push(furnitureId);
+      this.save();
+      return true;
+    }
+    return false;
+  },
+
+  getRoomFurniture(roomId) {
+    return this.furniture[roomId] || [];
+  },
+
   reset() {
     this.stars = 0;
-    this.age = null;
-    this.upgrades = { desk: 0, chair: 0, board: 0 };
+    this.completedLessons = [];
+    this.currentLesson = 1;
+    this.builtRooms = [];
+    this.furniture = {};
     this.save();
   }
 };

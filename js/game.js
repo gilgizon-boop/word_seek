@@ -1,44 +1,44 @@
 // Точка входа в игру
 document.addEventListener('DOMContentLoaded', () => {
-  // Загружаем сохранённое состояние
   GameState.load();
 
-  // Если возраст уже выбран, сразу в игру
-  if (GameState.age) {
-    UI.showScreen('game-screen');
-    UI.updateAge();
-    UI.updateStars();
-    const task = TaskGenerator.generate(GameState.age);
-    UI.renderTask(task);
-  }
+  // Первоначальный рендер
+  UI.renderSchool();
+  UI.updateStars();
 
-  // Обработчики выбора возраста
-  document.querySelectorAll('.age-btn').forEach(btn => {
+  // Навигация
+  document.getElementById('lessons-btn').addEventListener('click', () => {
+    UI.renderLessons();
+    UI.updateStars();
+    UI.showScreen('lessons-screen');
+  });
+
+  document.getElementById('build-btn').addEventListener('click', () => {
+    UI.renderBuild();
+    UI.updateStars();
+    UI.showScreen('build-screen');
+  });
+
+  // Кнопки назад
+  document.querySelectorAll('.btn-back[data-back]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const age = parseInt(btn.dataset.age);
-      GameState.setAge(age);
-      UI.showScreen('game-screen');
-      UI.updateAge();
+      const target = btn.dataset.back;
+      if (target === 'school-screen') {
+        UI.renderSchool();
+      }
       UI.updateStars();
-      const task = TaskGenerator.generate(age);
-      UI.renderTask(task);
+      UI.showScreen(target);
     });
   });
 
-  // Кнопка магазина
-  document.getElementById('shop-btn').addEventListener('click', () => {
-    UI.renderShop();
+  // Выйти из задания
+  document.getElementById('exit-task-btn').addEventListener('click', () => {
+    UI.renderLessons();
     UI.updateStars();
-    UI.showScreen('shop-screen');
+    UI.showScreen('lessons-screen');
   });
 
-  // Назад из магазина
-  document.getElementById('back-to-game').addEventListener('click', () => {
-    UI.showScreen('game-screen');
-    UI.updateStars();
-  });
-
-  // Сброс игры
+  // Сброс
   document.getElementById('reset-btn').addEventListener('click', () => {
     if (confirm('Начать заново? Весь прогресс будет потерян.')) {
       GameState.reset();
