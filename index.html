@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Школа чтецов</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Экран выбора возраста -->
+    <div id="age-select" class="screen active">
+      <h1>📚 Школа чтецов</h1>
+      <p>Сколько тебе лет?</p>
+      <div class="age-buttons">
+        <button class="age-btn" data-age="5">5 лет<br><small>Буквы и слоги</small></button>
+        <button class="age-btn" data-age="6">6 лет<br><small>Простые слова</small></button>
+        <button class="age-btn" data-age="7">7 лет<br><small>Предложения</small></button>
+      </div>
+    </div>
+
+    <!-- Игровой экран -->
+    <div id="game-screen" class="screen">
+      <header>
+        <div class="stars">⭐ <span id="star-count">0</span></div>
+        <div class="age-display">Возраст: <span id="age-display">—</span></div>
+      </header>
+
+      <main id="task-area">
+        <div id="task-content"></div>
+        <div id="task-feedback"></div>
+      </main>
+
+      <footer>
+        <button id="shop-btn">🏪 Магазин</button>
+        <button id="reset-btn">🔄 Начать заново</button>
+      </footer>
+    </div>
+
+    <!-- Магазин -->
+    <div id="shop-screen" class="screen">
+      <h2>🏪 Магазин школы</h2>
+      <div class="stars">⭐ <span id="shop-star-count">0</span></div>
+      <div id="shop-items"></div>
+      <button id="back-to-game">← Назад к заданиям</button>
+    </div>
+  </div>
+
+  <script src="js/state.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
